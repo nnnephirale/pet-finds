@@ -1366,38 +1366,74 @@ function moveCard(id, to) {
 }
 
 // ---- Drop images on the page to add them as cards: onto a tab for that tab, anywhere else
-// for the open one. While dragging, the tab they'll land in turns ink. ----
+// for the open one. While dragging, the tab they'll land in turns ink. Image files from
+// Finder and images dragged out of other web pages (which arrive as a link) both work. ----
 const drophint = document.getElementById('drophint');
-let dragDepth = 0;
-const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+let dragDepth = 0, innerDrag = false;
+addEventListener('dragstart', () => { innerDrag = true; });       // a picture on this page: not a drop
+addEventListener('dragend', () => { innerDrag = false; });
+const incoming = e => !innerDrag && ['Files', 'text/uri-list', 'text/html']
+  .some(t => [...(e.dataTransfer?.types || [])].includes(t));
 const dropTab = e => e.target.closest?.('.tab')?.dataset.tab || tab;
 function markDrop(id) {
   tabsEl.querySelectorAll('.tab').forEach(t => t.classList.toggle('drop', t.dataset.tab === id));
   const t = tabsState.tabs.find(x => x.id === id);
-  if (t) drophint.textContent = 'Drop to add to ' + t.name;
+  drophint.textContent = !canEdit ? (GH ? 'Sign in (bottom of the page) to add images'
+    : 'Open this page from the pet to add images') : t ? 'Drop to add to ' + t.name : '';
 }
 function endDrop() { dragDepth = 0; document.body.classList.remove('dropping'); markDrop(null); }
 addEventListener('dragenter', e => {
-  if (!canEdit || !hasFiles(e)) return;
+  if (!incoming(e)) return;
   dragDepth++;
   document.body.classList.add('dropping');
 });
 addEventListener('dragover', e => {
-  if (!canEdit || !hasFiles(e)) return;
-  e.preventDefault();
-  e.dataTransfer.dropEffect = 'copy';
-  markDrop(dropTab(e));
+  if (!incoming(e)) return;
+  e.preventDefault();                                   // never let the browser open the image instead
+  e.dataTransfer.dropEffect = canEdit ? 'copy' : 'none';
+  markDrop(canEdit ? dropTab(e) : null);
 });
-addEventListener('dragleave', e => { if (canEdit && hasFiles(e) && --dragDepth <= 0) endDrop(); });
+addEventListener('dragleave', e => { if (incoming(e) && --dragDepth <= 0) endDrop(); });
 addEventListener('drop', e => {
-  if (!canEdit || !hasFiles(e)) return;
+  if (!incoming(e)) return;
   e.preventDefault();
-  const to = dropTab(e);
+  const to = dropTab(e), dt = e.dataTransfer;
   endDrop();
-  const files = [...e.dataTransfer.files].filter(f => f.type.startsWith('image/'));
-  if (!files.length) return status('Only images can be dropped here', 2400);
-  addImages(files, to);
+  if (!canEdit) return status(GH ? 'Sign in (bottom of the page) to add images' : 'Open this page from the pet to add images', 3200);
+  const files = [...dt.files].filter(f => f.type.startsWith('image/'));
+  if (files.length) return addImages(files.map(f => ({blob: f, name: f.name})), to);
+  const url = draggedImageUrl(dt);
+  if (!url) return status('Only images can be dropped here', 2400);
+  addImageFromUrl(url, to);
 });
+
+// The picture's own address from a web page drag: its <img>, else the link it was in.
+function draggedImageUrl(dt) {
+  const html = dt.getData('text/html');
+  const img = html && new DOMParser().parseFromString(html, 'text/html').querySelector('img');
+  const src = img && (img.getAttribute('srcset')?.split(',').map(x => x.trim().split(/\s+/)).sort((a, b) =>
+    parseFloat(b[1]) - parseFloat(a[1]))[0]?.[0] || img.getAttribute('src'));
+  const uri = dt.getData('text/uri-list').split(/\r?\n/).find(l => l && !l.startsWith('#'));
+  return [src, uri].find(u => /^(https?:|data:image\/)/.test(u || ''));
+}
+async function addImageFromUrl(url, to) {
+  status('Getting the image…', 20000);
+  let blob;
+  try {
+    if (url.startsWith('data:')) blob = await (await fetch(url)).blob();
+    else if (!GH) blob = await (await fetch((await post('/api/fetch-image', {url})).data)).blob();
+    else {                                              // no pet here: only sites that allow it
+      const r = await fetch(url, {mode: 'cors'});
+      if (!r.ok) throw new Error(r.status);
+      blob = await r.blob();
+    }
+    if (!blob.type.startsWith('image/')) throw new Error('that isn’t an image');
+  } catch (e) {
+    return status(GH ? 'This site won’t hand the image over. Save it, then drop the file.'
+      : 'Couldn’t get the image: ' + e.message, 4200);
+  }
+  addImages([{blob, name: decodeURIComponent(url.split(/[?#]/)[0].split('/').pop() || 'image')}], to);
+}
 
 // A JPEG no wider or taller than 1600px, for the card's picture.
 function fitJpeg(blob, max = 1600) {
@@ -1413,15 +1449,15 @@ function fitJpeg(blob, max = 1600) {
 }
 const localNow = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 19);
 
-async function addImages(files, to) {
+async function addImages(items, to) {
   if (to !== tab) setTab(to);
-  for (const file of files) {
+  for (const {blob, name} of items) {
     let f;
     try {
-      f = await post('/api/finds/new-image', {data: await fitJpeg(file), tab: to,
-        title: file.name.replace(/\.[^.]+$/, ''), saved_at: localNow()});
+      f = await post('/api/finds/new-image', {data: await fitJpeg(blob), tab: to,
+        title: name.replace(/\.[^.]+$/, ''), saved_at: localNow()});
     } catch (e) {
-      status('Couldn’t add ' + file.name + ': ' + e.message, 3600);
+      status('Couldn’t add ' + name + ': ' + e.message, 3600);
       continue;
     }
     if (!byId(f.id)) finds.unshift(f);
