@@ -20,11 +20,13 @@ catch (e) { document.documentElement.dataset.cols = '2'; }</script>
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   --kr: "Noto Sans KR", system-ui, sans-serif;
+  --shop-bg: #E9F0EA; --shop-ink: #52695A;        /* shop links: pale, desaturated green */
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --ink: #E6E6E6; --ink-2: rgba(230,230,230,.45); --line: rgba(255,255,255,.07);
     --tile: #232323; --card: rgba(30,30,30,.72); --bg-a: #181818; --bg-b: #121212;
+    --shop-bg: #243029; --shop-ink: #A9C2B0;
   }
 }
 * { box-sizing: border-box; }
@@ -45,8 +47,43 @@ header {
   transition: transform .5s var(--ease);
 }
 header.hide { transform: translateY(calc(-100% - 2px)); }
-h1 { margin: 0; font-size: 14px; font-weight: 500; letter-spacing: .04em; }
-.count { color: var(--ink-2); }
+/* Tabs in place of the title: idle grey, ink + a small dot when open */
+.tabs {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 20px;
+  overflow-x: auto; scrollbar-width: none; padding: 4px 0 8px; margin: -4px 0 -8px;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab { position: relative; flex: none; display: inline-flex; align-items: baseline; gap: 6px; }
+.tab-name {
+  all: unset; cursor: pointer; font-size: 14px; font-weight: 500; letter-spacing: .02em;
+  color: var(--ink-2); border-radius: 6px; transition: color .25s var(--ease), background .25s var(--ease);
+}
+.tab-name:hover, .tab.on .tab-name { color: var(--ink); }
+body.can-edit .tab.on .tab-name { cursor: text; }
+.tab-input {
+  all: unset; font: 500 14px/22px var(--mono); letter-spacing: .02em; color: var(--ink);
+  padding: 0 6px; margin: 0 -6px; border-radius: 6px; background: var(--tile); min-width: 3ch;
+}
+.tab-n { font-size: 12px; color: var(--ink-2); }
+.tab::after {
+  content: ""; position: absolute; left: 0; bottom: -7px; width: 4px; height: 4px; border-radius: 50%;
+  background: var(--ink); opacity: 0; transform: scale(.4); transition: opacity .3s var(--ease), transform .4s var(--ease);
+}
+.tab.on::after { opacity: 1; transform: none; }
+.tab-x {
+  all: unset; cursor: pointer; font-size: 13px; line-height: 1; color: var(--ink-2);
+  opacity: 0; transition: opacity .25s var(--ease), color .25s var(--ease);
+}
+.tab-x:hover { color: var(--ink); }
+@media (hover: hover) { .tab.on:hover .tab-x { opacity: 1; } }
+@media (hover: none) { .tab.on .tab-x { opacity: 1; } }
+.tab-add {
+  all: unset; cursor: pointer; flex: none; width: 24px; height: 24px; border-radius: 999px;
+  display: grid; place-items: center; font-size: 15px; color: var(--ink-2);
+  transition: color .25s var(--ease), background .25s var(--ease), transform .2s var(--ease);
+}
+.tab-add:hover { color: var(--ink); background: var(--tile); }
+.tab-add:active { transform: scale(.94); }
 .spent { margin-left: auto; flex: none; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
 .cost { color: var(--ink-2); }
 input[type=search] {
@@ -323,16 +360,16 @@ a.watch {
 }
 a.watch:active { transform: scale(.98); }
 /* Where to buy: product pages on Olive Young (KR) and Daiso Mall */
-.shops { display: flex; flex-wrap: wrap; gap: 6px; }
+.shops { display: contents; }
 .shop { position: relative; display: inline-flex; }
 a.shop-a {
   display: inline-flex; align-items: baseline; gap: 6px; max-width: 100%;
-  padding: 6px 12px; border-radius: 999px; background: var(--tile);
-  font-size: 12px; line-height: 18px; color: var(--ink); text-decoration: none;
+  padding: 3px 10px; border-radius: 999px; background: var(--shop-bg);
+  font-size: 12px; line-height: 18px; color: var(--shop-ink); text-decoration: none;
   transition: transform .2s var(--ease), background .25s var(--ease), padding .3s var(--ease);
 }
 a.shop-a:active { transform: scale(.98); }
-a.shop-a .for { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 18ch; }
+a.shop-a .for { color: inherit; opacity: .7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 18ch; }
 .find.editing .shop:hover a.shop-a { padding-right: 28px; }
 .shop-x {
   all: unset; cursor: pointer; position: absolute; right: 9px; top: 50%; translate: 0 -50%;
@@ -348,7 +385,14 @@ a.shop-a .for { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; 
   transition: color .25s var(--ease);
 }
 .gh-btn:hover { color: var(--ink); }
-.gh-sheet { gap: 12px; }
+.gh-sheet, .confirm-sheet { gap: 12px; }
+.confirm-sheet { width: min(380px, 100%); }
+.confirm-sheet p { margin: 0; font-size: 13px; color: var(--ink-2); }
+.confirm-sheet p b { font-weight: 500; color: var(--ink); }
+.confirm-row { display: flex; gap: 8px; }
+.confirm-row .pill { margin-top: 0; }
+.move { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); }
+.move .pill { margin-top: 0; padding: 4px 12px; }
 .gh-sheet p { margin: 0; font-size: 13px; color: var(--ink-2); }
 .gh-sheet .pill { margin-top: 0; }
 .empty { grid-column: 1/-1; color: var(--ink-2); padding: 60px 0; text-align: center; }
@@ -360,7 +404,7 @@ a.shop-a .for { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; 
 .again:hover { color: var(--ink); }
 .again::before { content: "↻ "; }
 .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.tags:not(:has(.tag)) { display: none; }
+.tags:not(:has(.tag, .shop)) { display: none; }
 .find.editing .tags { display: flex; }
 .tag {
   position: relative; display: inline-flex; align-items: center;
@@ -418,12 +462,13 @@ header { padding-top: calc(18px + env(safe-area-inset-top)); }
 .find { scroll-margin-top: 76px; }
 @media (pointer: coarse) {
   .tag, button.tag { padding: 5px 12px; }
-  a.shop-a { padding: 8px 14px; }
+  a.shop-a { padding: 5px 12px; }
 }
 @media (max-width: 767px) {
   header { padding: calc(14px + env(safe-area-inset-top)) 16px 14px; }
   nav.cats { padding: calc(72px + env(safe-area-inset-top)) 16px 0; gap: 8px; }
   #q { flex: 1 1 100%; order: 3; }
+  .spent-long { display: none; }
   /* 16px stops iOS zooming into a focused field */
   #q, #tagq, #tq, .tag-in { font-size: 16px; }
   #tagq { width: 128px; padding-right: 14px; }
@@ -459,7 +504,7 @@ header { padding-top: calc(18px + env(safe-area-inset-top)); }
 </head>
 <body>
 <header id="bar">
-  <h1>Pet Finds <span class="count" id="count"></span></h1>
+  <nav class="tabs" id="tabs" aria-label="Tabs"></nav>
   <span class="spent" id="spent"></span>
 </header>
 <nav class="cats" id="cats">
@@ -476,6 +521,12 @@ header { padding-top: calc(18px + env(safe-area-inset-top)); }
 <main id="grid"></main>
 <footer class="site-foot" id="sitefoot" hidden><button class="gh-btn" id="ghbtn"></button></footer>
 <div id="status"></div>
+<div class="modal" id="confirm" hidden>
+  <div class="sheet confirm-sheet" role="alertdialog" aria-modal="true" aria-labelledby="confirm-text">
+    <p id="confirm-text"></p>
+    <div class="confirm-row"><button class="del" id="confirm-ok">Delete</button><button class="pill" id="confirm-no">Cancel</button></div>
+  </div>
+</div>
 <div class="modal" id="ghmodal" hidden>
   <form class="sheet gh-sheet" role="dialog" aria-modal="true" aria-label="Sign in to edit">
     <p>Paste a GitHub token that can write to this site’s repository. It stays in this browser only.</p>
@@ -494,6 +545,7 @@ header { padding-top: calc(18px + env(safe-area-inset-top)); }
 <script id="usage" type="application/json">{"total": 0.9532919999999999, "since": "2026-11-02T21:47:10"}</script>
 <script id="order" type="application/json">[]</script>
 <script id="applied" type="application/json">["154615f1-d24d-4116-aac8-952430337674", "daa71ad7-c5a2-4f14-ae1a-f2a3392f5f5d", "5c7480e8-c88b-4df1-a23b-3eb527262651", "8dcc1595-451a-46c7-87a7-72d071267d7c", "f259de4e-9528-4256-a193-c4fca4e93f8f", "4277357d-ba56-4968-86fc-8dc36e73e1d6", "99e987c9-f90c-4881-9fa5-54bc499fb11f", "658d9e6b-ad09-4ccf-8a2c-50fa7cdb5efc", "c848ae37-b42f-4fc0-bc9c-c857a5550bfa", "a17caa91-81f6-4a33-911a-00fa3fa3c6d2", "338c7860-4564-4f92-b257-e775368caa8b", "55d0d4d5-1a5c-41d7-b123-980d4cad5b89", "a760571c-1b1c-4d75-8548-18d419db123e", "03d1b7cf-c48f-4c80-80a6-2627d126b209", "dd7c2bcb-bb45-4172-b1c4-0dd8cb8fd349", "145e57e9-22d0-4b21-976b-014c61460d60", "fe96e293-b488-48a4-bb6c-dfc5e63ae71e", "39ad7016-51dd-4fbb-b3b0-70d799eb403a"]</script>
+<script id="tabsdata" type="application/json">{"tabs": [{"id": "korea", "name": "Korea", "lang": "ko"}, {"id": "japan", "name": "Japan", "lang": "ja"}], "current": "korea"}</script>
 <script>
 const finds = JSON.parse(document.getElementById('data').textContent);
 const grid = document.getElementById('grid'), cats = document.getElementById('cats');
@@ -511,6 +563,14 @@ const PRODUCT_FIELDS = ['brand', 'name', 'name_original', 'category', 'price', '
 const usage = JSON.parse(document.getElementById('usage').textContent);
 const money = usd => usd >= 1 ? '$' + usd.toFixed(2) : usd >= 0.005 ? Math.round(usd * 100) + '¢' : '<1¢';
 
+// ---- Tabs (Korea, Japan, ...): each find belongs to one; no tab or a deleted one = the first ----
+let tabsState = JSON.parse(document.getElementById('tabsdata').textContent);
+const tabIds = () => tabsState.tabs.map(t => t.id);
+const tabOf = f => tabIds().includes(f.tab) ? f.tab : tabIds()[0];
+let tab = (() => { try { return localStorage.getItem('petfinds_tab'); } catch (e) { return null; } })();
+if (!tabIds().includes(tab)) tab = tabIds().includes(tabsState.current) ? tabsState.current : tabIds()[0];
+const inTab = f => tabOf(f) === tab;
+
 const AGAIN = 'found again';      // nav filter: every card with a repeat
 const STAR = 'starred';           // nav filter: every starred card
 let only = null;                  // ids of one group of repeats, from a card's note
@@ -518,7 +578,7 @@ let only = null;                  // ids of one group of repeats, from a card's 
 // Tags and product categories share one list: the nav filters, the datalist.
 function labels() {
   const seen = new Map();
-  finds.forEach(f => {
+  finds.filter(inTab).forEach(f => {
     (f.tags || []).forEach(t => seen.set(t, 1));
     (f.products || []).forEach(p => p.category && seen.set(p.category, 1));
   });
@@ -533,7 +593,7 @@ function categories() {
 }
 
 function specials() {
-  return [...(finds.some(f => f.starred) ? [STAR] : []), ...(Object.keys(repeats).length ? [AGAIN] : [])];
+  return [...(finds.some(f => inTab(f) && f.starred) ? [STAR] : []), ...(finds.some(f => inTab(f) && repeats[f.id]) ? [AGAIN] : [])];
 }
 
 function haystack(f) {
@@ -587,10 +647,10 @@ function shopsHtml(f) {
   const links = f.shop_links || [];
   if (!links.length) return '';
   const many = links.length > 1 || (f.products || []).length > 1;   // say which product
-  return `<div class="shops">${links.map((s, i) => `<span class="shop">
+  return `<span class="shops">${links.map((s, i) => `<span class="shop">
     <a class="shop-a" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.name)}">${
       esc(SHOP_NAMES[s.store] || s.store)}${many && s.for ? `<span class="for">${esc(s.for)}</span>` : ''} ↗</a>
-    <button class="shop-x when-editing" data-act="unshop" data-i="${i}" title="Remove link">×</button></span>`).join('')}</div>`;
+    <button class="shop-x when-editing" data-act="unshop" data-i="${i}" title="Remove link">×</button></span>`).join('')}</span>`;
 }
 
 const tagHtml = t => `<span class="tag" data-act="tag"><span data-tg>${esc(t)}</span><button class="tag-x when-editing" data-act="untag" title="Remove tag">×</button></span>`;
@@ -602,7 +662,7 @@ function tagsHtml(f) {
   const on = t => !only && cat === t ? ' on' : '';
   return `<div class="tags">${ordered(own).map(t => tagHtml(t).replace('class="tag"', `class="tag${on(t)}"`)).join('')}${
     ordered(cats).map(c => `<button class="tag cat-pill${on(c)}" data-act="tag" data-c="${esc(c)}">${esc(c)}</button>`).join('')
-  }<input class="tag-in when-editing" list="tag-list" placeholder="+ tag" aria-label="Add a tag" enterkeyhint="done"></div>`;
+  }${shopsHtml(f)}<input class="tag-in when-editing" list="tag-list" placeholder="+ tag" aria-label="Add a tag" enterkeyhint="done"></div>`;
 }
 
 // One editable text slot. Empty slots are hidden unless the card is being edited.
@@ -673,7 +733,6 @@ function card(f) {
       ${moment?.length ? againHtml(f, moment, 'moment') : ''}
       ${products ? '' : tagsHtml(f)}
       ${slot('data-k', 'summary', f.summary, 'Summary', 'summary' + (products ? ' summary-extra' : ''), 'p')}
-      ${shopsHtml(f)}
       <details${editing.has(f.id) ? ' open' : ''}>
         <summary>What they said</summary>
         ${editing.has(f.id) && f.lines ? trimHtml(f) : `
@@ -682,6 +741,8 @@ function card(f) {
         <span class="src-label">Original${f.lang ? ' · ' + esc(f.lang) : ''}</span>
         ${slot('data-k', 'captions', f.captions, 'Original words', 'kr', 'p')}`}
       </details>
+      ${tabsState.tabs.length > 1 ? `<div class="move when-editing">Move to ${tabsState.tabs.filter(t => t.id !== tabOf(f)).map(t =>
+        `<button class="pill" data-act="move" data-tab="${esc(t.id)}">${esc(t.name)}</button>`).join('')}</div>` : ''}
       <button class="del when-editing" data-act="del">Delete card</button>
       <div class="foot">
         <span class="src" title="${esc(f.title)}">${esc(day(f.saved_at))}${f.cost_usd ? ` · <span class="cost" title="What Claude cost for this card">${money(f.cost_usd)}</span>` : ''} · ${esc(f.channel || f.title)}</span>
@@ -694,7 +755,7 @@ function card(f) {
 function render() {
   findRepeats();
   const term = q.value.trim().toLowerCase();
-  const shown = finds.filter(f => editing.has(f.id) ||
+  const shown = finds.filter(f => inTab(f) && editing.has(f.id) || inTab(f) &&
     ((only ? only.includes(f.id) : inCat(f, cat)) && (!term || haystack(f).includes(term))));
   grid.innerHTML = shown.length ? shown.map(card).join('')
     : `<p class="empty">${finds.length ? (cat === STAR && !only ? 'Nothing starred yet.' : 'Nothing matches.') : 'No finds yet. Turn on REC (right-click the pet), then hold ⌥R on a YouTube video.'}</p>`;
@@ -702,9 +763,9 @@ function render() {
     el.contentEditable = 'plaintext-only';
   });
   document.getElementById('tag-list').innerHTML = labels().map(t => `<option value="${esc(t)}">`).join('');
-  document.getElementById('count').textContent = finds.length ? '· ' + finds.length : '';
+  drawTabs();
   const spent = document.getElementById('spent');
-  spent.textContent = usage.since ? money(usage.total) + ' spent since ' + day(usage.since) : '';
+  spent.innerHTML = usage.since ? esc(money(usage.total)) + '<span class="spent-long"> spent since ' + esc(day(usage.since)) + '</span>' : '';
   spent.title = 'Every Claude call the pet has made since tracking began, including tests and deleted cards';
   const starOn = !only && cat === STAR;
   starbtn.classList.toggle('on', starOn);
@@ -835,6 +896,8 @@ grid.addEventListener('click', e => {
     byId(id).products.push({brand: '', name: '', name_original: '', category: '', price: '', notes: ''});
     render(); save(grid.querySelector(`.find[data-id="${CSS.escape(id)}"]`));
     grid.querySelector(`.find[data-id="${CSS.escape(id)}"] .product:last-child [data-p="name"]`)?.focus();
+  } else if (b.dataset.act === 'move') {
+    moveCard(id, b.dataset.tab);
   } else if (b.dataset.act === 'star') {
     const on = !byId(id).starred;
     byId(id).starred = on;
@@ -936,6 +999,7 @@ const localImg = new Map();                             // uploaded image path -
 // What the pet does with each edit, done here too so the page shows it straight away.
 function applyOp({path, body}) {
   if (path === '/api/tag-order') { tagOrder = body.order; return {order: body.order}; }
+  if (path === '/api/tabs') { tabsState = body; return body; }
   const m = path.match(/^\/api\/finds\/([\w-]+)(?:\/(\w+))?$/), f = m && byId(m[1]);
   if (!f) return m && m[2] === 'delete' ? {deleted: false} : {};
   if (m[2] === 'delete') { finds.splice(finds.indexOf(f), 1); return {deleted: true}; }
@@ -1175,6 +1239,116 @@ if (!GH && location.protocol.startsWith('http')) {
   }).catch(() => {});
 }
 
+// ---- Tab bar: click to switch; the open tab: click its name to rename, × to delete; + adds one ----
+const tabsEl = document.getElementById('tabs');
+function drawTabs() {
+  const n = id => finds.filter(f => tabOf(f) === id).length;
+  if (tabsEl.querySelector('.tab-input')) return;                 // don't redraw while renaming
+  tabsEl.innerHTML = tabsState.tabs.map(t => `<span class="tab${t.id === tab ? ' on' : ''}" data-tab="${esc(t.id)}">
+    <button class="tab-name" data-tact="pick"${t.id === tab && canEdit ? ' title="Click to rename"' : ''}>${esc(t.name)}</button><span class="tab-n">${n(t.id)}</span>${
+    canEdit && t.id === tab && tabsState.tabs.length > 1 ? '<button class="tab-x" data-tact="del" title="Delete tab" aria-label="Delete tab">×</button>' : ''}</span>`).join('')
+    + (canEdit ? '<button class="tab-add" data-tact="add" title="New tab" aria-label="New tab">+</button>' : '');
+}
+function saveTabs(msg) {
+  return post('/api/tabs', tabsState)
+    .then(d => { tabsState = d; render(); if (msg) status(msg); })
+    .catch(() => status('Couldn’t save the tabs. Is the pet running?', 3200));
+}
+function setTab(id) {
+  tab = id; only = null;
+  if (cat !== STAR) cat = 'all';
+  editing.clear();
+  try { localStorage.setItem('petfinds_tab', id); } catch (e) {}
+  render(); scrollTo({top: 0, behavior: 'smooth'});
+  tabsEl.querySelector('.tab.on')?.scrollIntoView({inline: 'nearest', block: 'nearest', behavior: 'smooth'});
+  if (!GH && canEdit) { tabsState.current = id; post('/api/tabs', tabsState).catch(() => {}); }   // new finds without a matching language land here
+}
+// Rename in place: the name becomes a text field (Enter or clicking away keeps it, Esc cancels).
+function renameTab(el) {
+  const name = el.querySelector('.tab-name'), t = tabsState.tabs.find(x => x.id === el.dataset.tab);
+  const input = document.createElement('input');
+  input.className = 'tab-input'; input.value = t.name; input.maxLength = 40;
+  input.setAttribute('aria-label', 'Tab name'); input.enterKeyHint = 'done';
+  const fit = () => { input.style.width = Math.max(3, input.value.length + 1) + 'ch'; };
+  fit(); input.addEventListener('input', fit);
+  name.replaceWith(input);
+  input.focus(); input.select();
+  let closed = false;
+  const done = keep => {
+    if (closed) return;
+    closed = true;
+    const v = input.value.replace(/\s+/g, ' ').trim();
+    const cur = tabsState.tabs.find(x => x.id === t.id);      // tabsState may have been replaced meanwhile
+    input.remove();
+    if (keep && v && cur && v !== cur.name) { cur.name = v; saveTabs('Renamed'); } else render();
+  };
+  input.addEventListener('blur', () => done(true));
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); done(true); }
+    if (e.key === 'Escape') { e.preventDefault(); done(false); }
+  });
+}
+tabsEl.addEventListener('click', e => {
+  const b = e.target.closest('[data-tact]');
+  if (!b) return;
+  const el = b.closest('.tab');
+  if (b.dataset.tact === 'add') {
+    const id = 't' + Date.now().toString(36);
+    tabsState.tabs.push({id, name: 'New tab'});
+    setTab(id);
+    saveTabs();
+    renameTab(tabsEl.querySelector(`.tab[data-tab="${id}"]`));
+  } else if (b.dataset.tact === 'del') {
+    deleteTab(el.dataset.tab);
+  } else if (el.dataset.tab !== tab) {
+    setTab(el.dataset.tab);
+  } else if (canEdit) {
+    renameTab(el);
+  }
+});
+async function deleteTab(id) {
+  const t = tabsState.tabs.find(x => x.id === id), rest = tabsState.tabs.filter(x => x.id !== id);
+  const n = finds.filter(f => tabOf(f) === id).length;
+  const ok = await confirmSheet(`Delete <b>${esc(t.name)}</b>? ${n
+    ? `${n > 1 ? `Its ${n} finds move` : 'Its find moves'} to ${esc(rest[0].name)}.` : 'It has no finds.'}`);
+  if (!ok) return;
+  finds.forEach(f => { if (f.tab === id) delete f.tab; });
+  tabsState.tabs = rest;
+  if (tabsState.current === id) tabsState.current = rest[0].id;
+  setTab(tab === id ? rest[0].id : tab);
+  saveTabs('Tab deleted');
+}
+function moveCard(id, to) {
+  const f = byId(id), from = tabOf(f), name = tabsState.tabs.find(t => t.id === to).name;
+  f.tab = to; editing.delete(id); render();
+  const send = t => post('/api/finds/' + encodeURIComponent(id), {tab: t})
+    .catch(() => status('Couldn’t save. Is the pet running?', 3200));
+  send(to).then(() => status('Moved to ' + name, 6000, {label: 'Undo', run: () => {
+    f.tab = from; render(); send(from); }}));
+}
+
+// One confirmation, as a small sheet (Enter confirms, Esc cancels).
+const confirmEl = document.getElementById('confirm');
+function confirmSheet(html) {
+  document.getElementById('confirm-text').innerHTML = html;
+  confirmEl.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => confirmEl.classList.add('open')));
+  const ok = document.getElementById('confirm-ok'), no = document.getElementById('confirm-no');
+  no.focus();
+  return new Promise(resolve => {
+    const close = v => {
+      confirmEl.classList.remove('open');
+      setTimeout(() => { if (!confirmEl.classList.contains('open')) confirmEl.hidden = true; }, 400);
+      ok.onclick = no.onclick = confirmEl.onclick = confirmEl.onkeydown = null;
+      resolve(v);
+    };
+    ok.onclick = () => close(true);
+    no.onclick = () => close(false);
+    confirmEl.onclick = e => { if (e.target === confirmEl) close(false); };
+    confirmEl.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); close(false); } };
+  });
+}
+
 // ---- Tag modal ----
 const modal = document.getElementById('tagmodal'), tq = document.getElementById('tq');
 const tlist = document.getElementById('tlist');
@@ -1189,12 +1363,12 @@ function ordered(list) {
 }
 function drawTags() {
   const term = tq.value.trim().toLowerCase();
-  const n = c => finds.filter(f => inCat(f, c)).length;
+  const n = c => finds.filter(f => inTab(f) && inCat(f, c)).length;
   const sortable = canEdit && !term;
   const chip = (c, drag) => `<button class="tchip${!only && c === cat ? ' on' : ''}" data-c="${esc(c)}"${
     drag && sortable ? ' data-drag title="Drag to reorder"' : ''}>${esc(c)}<span class="n">${n(c)}</span></button>`;
   const pick = list => ordered(list.filter(c => !term || c.toLowerCase().includes(term)));
-  const own = new Set(finds.flatMap(f => f.tags || []));
+  const own = new Set(finds.filter(inTab).flatMap(f => f.tags || []));
   const groups = [
     ['', ['all', ...specials()].filter(c => !term || c.includes(term))],
     ['Tags', pick([...own])],
