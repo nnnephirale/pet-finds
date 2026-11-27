@@ -81,6 +81,7 @@ header.hide { transform: translateY(calc(-100% - 2px)); }
 }
 body.dropping #drophint { opacity: 1; translate: -50% 0; }
 body.dropping main { opacity: .6; transition: opacity .3s var(--ease); }
+body.can-edit .find:not(.editing) .shot { cursor: grab; }
 .tab-name {
   all: unset; cursor: pointer; font-size: 14px; font-weight: 500; letter-spacing: .02em;
   color: var(--ink-2); border-radius: 6px; transition: color .25s var(--ease), background .25s var(--ease);
@@ -1370,16 +1371,37 @@ function moveCard(id, to) {
 // Finder and images dragged out of other web pages (which arrive as a link) both work. ----
 const drophint = document.getElementById('drophint');
 let dragDepth = 0, innerDrag = false;
-addEventListener('dragstart', () => { innerDrag = true; });       // a picture on this page: not a drop
-addEventListener('dragend', () => { innerDrag = false; });
+let cardDrag = null;              // a card whose picture is being dragged onto a tab, to move it there
+addEventListener('dragstart', e => {
+  const card = e.target.closest?.('.find');
+  if (canEdit && card && e.target.tagName === 'IMG' && !card.classList.contains('editing')) {
+    cardDrag = card.dataset.id;
+    e.dataTransfer.effectAllowed = 'move';
+    bar.classList.remove('hide');                       // the tabs must be in view to drop on
+    document.body.classList.add('dropping');
+    markDrop(null);
+    return;
+  }
+  innerDrag = true;                                     // any other picture on this page: not a drop
+});
+addEventListener('dragend', () => {
+  innerDrag = false;
+  if (cardDrag) { cardDrag = null; endDrop(); }
+});
+// Moving a card: only a tab other than its own takes it.
+function moveTarget(e) {
+  const t = e.target.closest?.('.tab')?.dataset.tab;
+  return t && t !== tabOf(byId(cardDrag)) ? t : null;
+}
 const incoming = e => !innerDrag && ['Files', 'text/uri-list', 'text/html']
   .some(t => [...(e.dataTransfer?.types || [])].includes(t));
 const dropTab = e => e.target.closest?.('.tab')?.dataset.tab || tab;
 function markDrop(id) {
   tabsEl.querySelectorAll('.tab').forEach(t => t.classList.toggle('drop', t.dataset.tab === id));
   const t = tabsState.tabs.find(x => x.id === id);
-  drophint.textContent = !canEdit ? (GH ? 'Sign in (bottom of the page) to add images'
-    : 'Open this page from the pet to add images') : t ? 'Drop to add to ' + t.name : '';
+  drophint.textContent = cardDrag ? (t ? 'Move to ' + t.name : 'Drop on a tab to move this card')
+    : !canEdit ? (GH ? 'Sign in (bottom of the page) to add images' : 'Open this page from the pet to add images')
+    : t ? 'Drop to add to ' + t.name : '';
 }
 function endDrop() { dragDepth = 0; document.body.classList.remove('dropping'); markDrop(null); }
 addEventListener('dragenter', e => {
@@ -1388,6 +1410,11 @@ addEventListener('dragenter', e => {
   document.body.classList.add('dropping');
 });
 addEventListener('dragover', e => {
+  if (cardDrag) {
+    const t = moveTarget(e);
+    if (t) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }
+    return markDrop(t);
+  }
   if (!incoming(e)) return;
   e.preventDefault();                                   // never let the browser open the image instead
   e.dataTransfer.dropEffect = canEdit ? 'copy' : 'none';
@@ -1395,6 +1422,14 @@ addEventListener('dragover', e => {
 });
 addEventListener('dragleave', e => { if (incoming(e) && --dragDepth <= 0) endDrop(); });
 addEventListener('drop', e => {
+  if (cardDrag) {
+    e.preventDefault();
+    const id = cardDrag, t = moveTarget(e);
+    cardDrag = null;
+    endDrop();
+    if (t) moveCard(id, t);
+    return;
+  }
   if (!incoming(e)) return;
   e.preventDefault();
   const to = dropTab(e), dt = e.dataTransfer;
