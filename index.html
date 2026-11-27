@@ -229,9 +229,11 @@ main {
 @media (hover: none) { .edit-btn { opacity: 1; transform: none; } }
 .find.editing .edit-btn { opacity: 1; transform: none; }
 body:not(.can-edit) .edit-btn { display: none; }
-/* Star: filled for everyone once set; the outline shows on hover to whoever can edit */
+/* Star and bought check, top left: shown to everyone once set; the outlines show on hover
+   to whoever can edit. A starred star fills; a bought check becomes an ink disc. */
+.marks { position: absolute; top: 12px; left: 12px; z-index: 2; display: flex; gap: 6px; }
 .star {
-  all: unset; position: absolute; top: 12px; left: 12px; z-index: 2; cursor: pointer;
+  all: unset; position: relative; cursor: pointer;
   width: 28px; height: 28px; display: grid; place-items: center; border-radius: 999px;
   color: var(--ink); background: color-mix(in srgb, var(--bg-a) 78%, transparent);
   backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
@@ -241,6 +243,9 @@ body:not(.can-edit) .edit-btn { display: none; }
 .star svg { fill: transparent; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round;
   transition: fill .3s var(--ease), transform .45s var(--ease); }
 .star.on svg { fill: currentColor; }
+.star.check svg { stroke-width: 1.6; stroke-linecap: round; }
+.star.check.on { color: var(--bg-a); background: var(--ink); }
+.star.check.on svg { fill: transparent; }
 .star.on { opacity: 1; transform: none; }
 .star:active svg { transform: scale(.82); }
 @media (hover: hover) { body.can-edit .find:hover .star { opacity: 1; transform: none; } }
@@ -479,8 +484,9 @@ header { padding-top: calc(12px + env(safe-area-inset-top)); }
 .tool:active { transform: scale(.94); }
 .tool svg { display: block; }
 #colbtn { display: none; }
-#starbtn svg { fill: transparent; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; transition: fill .3s var(--ease); }
-#starbtn.on { color: var(--ink); background: var(--bg-a); box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 0 0 1px rgba(0,0,0,.03); }
+:is(#starbtn, #boughtbtn) svg { fill: transparent; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; transition: fill .3s var(--ease); }
+#boughtbtn svg { stroke-width: 1.6; }
+:is(#starbtn, #boughtbtn).on { color: var(--ink); background: var(--bg-a); box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 0 0 1px rgba(0,0,0,.03); }
 #starbtn.on svg { fill: currentColor; }
 .find { scroll-margin-top: 76px; }
 @media (pointer: coarse) {
@@ -513,7 +519,8 @@ header { padding-top: calc(12px + env(safe-area-inset-top)); }
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     font-size: 12px; line-height: 17px;
   }
-  html:not([data-cols="1"]) .find:not(.open):not(.editing) .star { top: 8px; left: 8px; width: 24px; height: 24px; }
+  html:not([data-cols="1"]) .find:not(.open):not(.editing) .marks { top: 8px; left: 8px; gap: 4px; }
+  html:not([data-cols="1"]) .find:not(.open):not(.editing) .star { width: 24px; height: 24px; }
   .find.open, .find.editing { grid-column: 1 / -1; }
   .find.open .body > * { animation: rise .5s var(--ease) both; }
   /* Tag modal becomes a bottom sheet */
@@ -539,6 +546,7 @@ header { padding-top: calc(12px + env(safe-area-inset-top)); }
   <div class="tools" id="tools">
     <button class="tool" id="colbtn" aria-label="Cards per row"></button>
     <button class="tool" id="starbtn" aria-pressed="false" aria-label="Show starred only" title="Starred only"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.7l1.95 3.95 4.35.63-3.15 3.07.74 4.34L8 11.64l-3.89 2.05.74-4.34L1.7 6.28l4.35-.63z"/></svg></button>
+    <button class="tool" id="boughtbtn" aria-pressed="false" aria-label="Show bought only" title="Bought only"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.6 8.4l2.9 2.9 5.9-6.6"/></svg></button>
   </div>
   <input type="search" id="q" placeholder="search all finds: products, brands, words said…" autocomplete="off" aria-label="Search all finds">
 </nav>
@@ -598,6 +606,7 @@ const inTab = f => tabOf(f) === tab;
 
 const AGAIN = 'found again';      // nav filter: every card with a repeat
 const STAR = 'starred';           // nav filter: every starred card
+const BOUGHT = 'bought';          // nav filter: every card marked bought
 let only = null;                  // ids of one group of repeats, from a card's note
 
 // Tags and product categories share one list: the nav filters, the datalist.
@@ -610,7 +619,7 @@ function labels() {
   return [...seen.keys()];
 }
 function inCat(f, c) {
-  return c === 'all' || (c === STAR ? !!f.starred : c === AGAIN ? !!repeats[f.id]
+  return c === 'all' || (c === STAR ? !!f.starred : c === BOUGHT ? !!f.bought : c === AGAIN ? !!repeats[f.id]
     : (f.tags || []).includes(c) || (f.products || []).some(p => p.category === c));
 }
 function categories() {
@@ -618,7 +627,7 @@ function categories() {
 }
 
 function specials() {
-  return [...(finds.some(f => inTab(f) && f.starred) ? [STAR] : []), ...(finds.some(f => inTab(f) && repeats[f.id]) ? [AGAIN] : [])];
+  return [...(finds.some(f => inTab(f) && f.starred) ? [STAR] : []), ...(finds.some(f => inTab(f) && f.bought) ? [BOUGHT] : []), ...(finds.some(f => inTab(f) && repeats[f.id]) ? [AGAIN] : [])];
 }
 
 function haystack(f) {
@@ -736,7 +745,8 @@ function coversHtml(f) {
 }
 
 const STAR_SVG = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.7l1.95 3.95 4.35.63-3.15 3.07.74 4.34L8 11.64l-3.89 2.05.74-4.34L1.7 6.28l4.35-.63z"/></svg>';
-const starHtml = f => `<button class="star${f.starred ? ' on' : ''}" data-act="star" aria-pressed="${!!f.starred}" title="${f.starred ? 'Unstar' : 'Star'}">${STAR_SVG}</button>`;
+const CHECK_SVG = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.6 8.4l2.9 2.9 5.9-6.6"/></svg>';
+const starHtml = f => `<div class="marks"><button class="star${f.starred ? ' on' : ''}" data-act="star" aria-pressed="${!!f.starred}" title="${f.starred ? 'Unstar' : 'Star'}">${STAR_SVG}</button><button class="star check${f.bought ? ' on' : ''}" data-act="bought" aria-pressed="${!!f.bought}" title="${f.bought ? 'Not bought' : 'Bought'}">${CHECK_SVG}</button></div>`;
 
 function card(f) {
   const products = (f.products || []).map((p, i) => productHtml(p, i, f)).join('');
@@ -783,7 +793,7 @@ function render() {
   const shown = finds.filter(f => inTab(f) && editing.has(f.id) || inTab(f) &&
     ((only ? only.includes(f.id) : inCat(f, cat)) && (!term || haystack(f).includes(term))));
   grid.innerHTML = shown.length ? shown.map(card).join('')
-    : `<p class="empty">${finds.length ? (cat === STAR && !only ? 'Nothing starred yet.' : 'Nothing matches.') : 'No finds yet. Turn on REC (right-click the pet), then hold ⌥R on a YouTube video.'}</p>`;
+    : `<p class="empty">${finds.length ? (cat === STAR && !only ? 'Nothing starred yet.' : cat === BOUGHT && !only ? 'Nothing bought yet.' : 'Nothing matches.') : 'No finds yet. Turn on REC (right-click the pet), then hold ⌥R on a YouTube video.'}</p>`;
   grid.querySelectorAll('.find.editing [data-k], .find.editing [data-p], .find.editing [data-tg]').forEach(el => {
     el.contentEditable = 'plaintext-only';
   });
@@ -792,9 +802,11 @@ function render() {
   const spent = document.getElementById('spent');
   spent.innerHTML = usage.since ? esc(money(usage.total)) + '<span class="spent-long"> spent since ' + esc(day(usage.since)) + '</span>' : '';
   spent.title = 'Every Claude call the pet has made since tracking began, including tests and deleted cards';
-  const starOn = !only && cat === STAR;
-  starbtn.classList.toggle('on', starOn);
-  starbtn.setAttribute('aria-pressed', starOn);
+  [[starbtn, STAR], [boughtbtn, BOUGHT]].forEach(([b, c]) => {
+    const on = !only && cat === c;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+  });
   // One button names the current filter; it opens the tag modal.
   const filtered = only || cat !== 'all';
   const hasTags = !!only || categories().length > 2;
@@ -923,14 +935,14 @@ grid.addEventListener('click', e => {
     grid.querySelector(`.find[data-id="${CSS.escape(id)}"] .product:last-child [data-p="name"]`)?.focus();
   } else if (b.dataset.act === 'move') {
     moveCard(id, b.dataset.tab);
-  } else if (b.dataset.act === 'star') {
-    const on = !byId(id).starred;
-    byId(id).starred = on;
+  } else if (b.dataset.act === 'star' || b.dataset.act === 'bought') {
+    const key = b.dataset.act === 'star' ? 'starred' : 'bought', on = !byId(id)[key];
+    byId(id)[key] = on;
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on);
-    b.title = on ? 'Unstar' : 'Star';
-    post('/api/finds/' + encodeURIComponent(id), {starred: on})
-      .then(() => status(on ? 'Starred' : 'Star removed'))
+    b.title = key === 'starred' ? (on ? 'Unstar' : 'Star') : (on ? 'Not bought' : 'Bought');
+    post('/api/finds/' + encodeURIComponent(id), {[key]: on})
+      .then(() => status(key === 'starred' ? (on ? 'Starred' : 'Star removed') : (on ? 'Marked bought' : 'Not bought')))
       .catch(() => status('Couldn’t save. Is the pet running?', 3200));
   } else if (b.dataset.act === 'rm') {
     const patch = readCard(el);           // the first product also holds the card's tags
@@ -1295,7 +1307,7 @@ function saveTabs(msg) {
 }
 function setTab(id) {
   tab = id; only = null;
-  if (cat !== STAR) cat = 'all';
+  if (cat !== STAR && cat !== BOUGHT) cat = 'all';
   editing.clear();
   try { localStorage.setItem('petfinds_tab', id); } catch (e) {}
   render(); scrollTo({top: 0, behavior: 'smooth'});
@@ -1663,6 +1675,7 @@ function closeTags() {
 }
 // ---- Phone: one or two cards per row (remembered on this device); the icon shows the current one ----
 const colbtn = document.getElementById('colbtn'), starbtn = document.getElementById('starbtn');
+const boughtbtn = document.getElementById('boughtbtn');
 const COL_ICONS = {
   1: '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2" width="10" height="10" rx="2.5"/></svg>',
   2: '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="3" width="4.6" height="8" rx="1.6"/><rect x="7.9" y="3" width="4.6" height="8" rx="1.6"/></svg>',
@@ -1682,6 +1695,7 @@ cats.addEventListener('click', e => {
   if (!b) return;
   if (b === colbtn) return setCols(document.documentElement.dataset.cols === '1' ? 2 : 1);
   if (b === starbtn) return setCat(!only && cat === STAR ? 'all' : STAR);
+  if (b === boughtbtn) return setCat(!only && cat === BOUGHT ? 'all' : BOUGHT);
   if (b.hasAttribute('data-open')) openTags(); else setCat(b.dataset.c);
 });
 modal.addEventListener('click', e => {
