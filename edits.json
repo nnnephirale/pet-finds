@@ -44,5 +44,24 @@
    "tags": [],
    "summary": "SPUR editor Homma presents her best-cosmetics pick, the ARES (H2O-Oil) Cleansing, praising its wet-skin use and hydrating formula, before another editor introduces a cleansing oil from OSA."
   }
+ },
+ {
+  "id": "a4e29d01-2b38-4f3b-a622-17bc1de5cb50",
+  "t": 1797750461185,
+  "path": "/api/finds/v8rZHMYppV4-42",
+  "body": {
+   "products": [
+    {
+     "brand": "ARES (アーレス)",
+     "name": "(H2O-Oil) Cleansing",
+     "name_original": "アーレス（H₂O-Oil）クレンジング",
+     "category": "cleanser",
+     "price": "¥5,280 (220ml)",
+     "notes": "Usable on wet skin in the shower and needs no double cleansing; contains oil plus serum-like ingredients including sake lees ferment, so it removes makeup thoroughly while keeping skin hydrated and not tight. Soothing oil-like scent and stylish bottle."
+    }
+   ],
+   "tags": [],
+   "summary": "SPUR editor Homma presents her best-cosmetics pick, the ARES (H2O-Oil) Cleansing, praising its wet-skin use and hydrating formula, before another editor introduces a cleansing oil from OSA."
+  }
  }
 ]
