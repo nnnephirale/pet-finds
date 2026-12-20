@@ -1,1 +1,48 @@
-[]
+[
+ {
+  "id": "6a6f02ea-bd39-4e31-abcc-9ff1e6b77e6e",
+  "t": 1797750459064,
+  "path": "/api/finds/v8rZHMYppV4-42",
+  "body": {
+   "products": [
+    {
+     "brand": "ARES (アーレス)",
+     "name": "(H2O-Oil) Cleansing",
+     "name_original": "アーレス（H₂O-Oil）クレンジング",
+     "category": "cleanser",
+     "price": "¥5,280 (220ml)",
+     "notes": "Usable on wet skin in the shower and needs no double cleansing; contains oil plus serum-like ingredients including sake lees ferment, so it removes makeup thoroughly while keeping skin hydrated and not tight. Soothing oil-like scent and stylish bottle."
+    },
+    {
+     "brand": "OSA",
+     "name": "HISN Cleansing Oil",
+     "name_original": "",
+     "category": "cleansing oil",
+     "price": "",
+     "notes": "Introduced as another pick that makes the bathroom feel lovely; the speaker hints its design is by a notable designer."
+    }
+   ],
+   "tags": [],
+   "summary": "SPUR editor Homma presents her best-cosmetics pick, the ARES (H2O-Oil) Cleansing, praising its wet-skin use and hydrating formula, before another editor introduces a cleansing oil from OSA."
+  }
+ },
+ {
+  "id": "cc9049f1-939f-4f3e-b83a-9eef5aaefbd0",
+  "t": 1797750459147,
+  "path": "/api/finds/v8rZHMYppV4-42",
+  "body": {
+   "products": [
+    {
+     "brand": "ARES (アーレス)",
+     "name": "(H2O-Oil) Cleansing",
+     "name_original": "アーレス（H₂O-Oil）クレンジング",
+     "category": "cleanser",
+     "price": "¥5,280 (220ml)",
+     "notes": "Usable on wet skin in the shower and needs no double cleansing; contains oil plus serum-like ingredients including sake lees ferment, so it removes makeup thoroughly while keeping skin hydrated and not tight. Soothing oil-like scent and stylish bottle."
+    }
+   ],
+   "tags": [],
+   "summary": "SPUR editor Homma presents her best-cosmetics pick, the ARES (H2O-Oil) Cleansing, praising its wet-skin use and hydrating formula, before another editor introduces a cleansing oil from OSA."
+  }
+ }
+]
